@@ -1,7 +1,13 @@
 [package]
-name = "guessing_game"
+name = "numbercraft"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 rand = "0.8.5"
+clap = { version = "4", features = ["derive"] }
+color-eyre = "0.6"
+
+[dev-dependencies]
+proptest = "1"
+criterion = "0.5"
