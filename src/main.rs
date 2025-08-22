@@ -1,37 +1,40 @@
-use std::{cmp::Ordering, io};
+use clap::Parser;
+use numbercraft::{Game, Verdict};
+use std::io::{self, Write};
 
-use rand::Rng;
+#[derive(Parser)]
+struct Opts {
+    #[arg(long, default_value_t = 1)]
+    min: u32,
+    #[arg(long, default_value_t = 100)]
+    max: u32,
+    #[arg(long)]
+    seed: Option<u64>,
+}
 
-fn main() {
-    println!("Guess the number!");
+fn main() -> color_eyre::Result<()> {
+    color_eyre::install()?;
+    let opts = Opts::parse();
+    let mut game = Game::new(opts.min, opts.max, opts.seed);
 
-    let secret_number = rand::thread_rng().gen_range(1..=100);
-
-    println!("The secret number is: {secret_number}");
-
+    println!("Devine le nombre entre {} et {}…", opts.min, opts.max);
     loop {
-        println!("Please input your guess.");
-
-        let mut guess = String::new();
-
-        io::stdin()
-            .read_line(&mut guess)
-            .expect("Failed to read line");
-
-        let guess: u32 = match guess.trim().parse() {
-            Ok(num) => num,
-            Err(_) => continue,
+        print!("→ Ta proposition : ");
+        io::stdout().flush()?;
+        let mut buf = String::new();
+        io::stdin().read_line(&mut buf)?;
+        let Ok(n) = buf.trim().parse::<u32>() else {
+            println!("Entrée invalide.");
+            continue;
         };
-
-        println!("You guessed: {guess}");
-
-        match guess.cmp(&secret_number) {
-            Ordering::Less => println!("Too small!"),
-            Ordering::Greater => println!("Too big!"),
-            Ordering::Equal => {
-                println!("You guessed it!");
+        match game.guess(n) {
+            Verdict::TooSmall => println!("Trop petit."),
+            Verdict::TooBig => println!("Trop grand."),
+            Verdict::Equal => {
+                println!("Trouvé en {} coups.", game.attempts());
                 break;
             }
         }
     }
+    Ok(())
 }
