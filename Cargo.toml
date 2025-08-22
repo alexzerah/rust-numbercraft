@@ -7,7 +7,31 @@ edition = "2024"
 rand = "0.8.5"
 clap = { version = "4", features = ["derive"] }
 color-eyre = "0.6"
+owo-colors = "4"
 
 [dev-dependencies]
 proptest = "1"
 criterion = "0.5"
+
+[profile.dev]
+opt-level = 1           # builds rapides en dev
+debug = true
+debug-assertions = true
+overflow-checks = true
+incremental = true
+
+[profile.release]
+opt-level = "s"   # binaire compact (mettre "3" si tu privilégies la vitesse)
+lto = "thin"      # LTO légère → meilleur code, coût build raisonnable
+codegen-units = 1 # meilleures optimisations inter-crates (compil + lente)
+strip = "symbols" # réduit la taille (si supporté par ta toolchain)
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[lints.clippy]
+all = "deny"
+nursery = "warn"
+pedantic = "warn"

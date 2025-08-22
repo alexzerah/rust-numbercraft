@@ -501,6 +501,7 @@ dependencies = [
  "clap",
  "color-eyre",
  "criterion",
+ "owo-colors",
  "proptest",
  "rand 0.8.5",
 ]
